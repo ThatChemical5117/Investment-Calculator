@@ -15,7 +15,7 @@ One area that could be improved is the function that prints out the investment t
 Display::printTable(std::vector<BalanceTableRow& t_tableToPrint, const InterestTable& t_tableInfo, std::string t_tableTitle);
 ```
 
-This function prints out the interest data as a easy to read table, but it doesn't need to take in a vector for the table data, rather because the InterestTable object already has this information the function could be changed to
+This function prints out the interest data as a easy to read table, but it doesn't need to take in a vector for the table data because the InterestTable object already has this information the function could be changed to
 ``` C++
 Display::printTable(const InterestTable& t_tableInfo, const std::string& t_tableTitle);
 ```
