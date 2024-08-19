@@ -1,0 +1,8 @@
+Debug
+Release
+InvestmentCalculator/.dep
+InvestmentCalculator/.obj
+compile_commands.json
+premake5
+premake5.lua
+.cache
