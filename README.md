@@ -28,6 +28,8 @@ The most challenging code that I had to write and what took the majority of time
 
 ### Skills
 
+Writing flexible OOP code is an important skill to develop.
+
 Being able to write flexible classes that are usable through out the program is very important and can be applied to other projects in the future allowing for maintainable and readable code.
 
 ### Maintainability
