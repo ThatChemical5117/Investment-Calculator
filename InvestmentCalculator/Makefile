@@ -1,33 +1,41 @@
 # ==== Project Makefile Configuration ====
-# Compiler and Compiler options
-CXX = g++
-CXXFLAGS = -Wall -I./include
-LDFLAGS = 
+# Console Application Version
 
-# gets passed from main make file
-ifeq ($(config),Optimize)
+# from external file
+ifeq ($(config),optimize)
 	CXXFLAGS += -O3
-else ifeq ($(config),Release)
+else ifeq ($(config),dist)
 	CXXFLAGS += -O3
 	CXXFLAGS += -s
 else
+	config=debug
 	CXXFLAGS += -g
+	CXXFLAGS += -DDEBUG
 endif
+# Directory used to install Application
+INSTALLDIR =/usr/local/bin
 
-
-APPNAME = calculator
+# Desired Name of the final Executable
+APPNAME = InvestmentCalculator
 
 # Source and Destination Directory for all files
-BIN = ../$(config)/$(APPNAME)
+BINDIR = ../bin/$(config)
+BIN = $(BINDIR)/$(APPNAME)
 OBJDIR = .obj
 DEPDIR = .dep
 SRCDIR = src
-
-
+#
 # Finds the locations for Sources, Object, and dependency files
 SRC = $(wildcard $(SRCDIR)/*.cpp)
 OBJ = $(SRC:$(SRCDIR)/%.cpp=$(OBJDIR)/%.o)
 DEP = $(OBJ:$(OBJDIR)/%.o=$(DEPDIR)/%.d)
+
+
+# Compiler and Compiler options
+CXX = g++
+CXXFLAGS += -Wall -I./include 
+LDFLAGS = 
+
 
 # ALL rule
 all: $(BIN)
@@ -36,6 +44,17 @@ all: $(BIN)
 # Clean command, clears all executables and object files
 clean:
 	rm -f $(OBJ) $(DEP) $(BIN)
+
+# Uninstall Step, remove if not needed
+uninstall:
+	@echo "==== Uninstalling ($(APPNAME))"
+	rm -f $(INSTALLDIR)/$(APPNAME)
+
+# install step, remove if not needed
+install: all
+	@echo "==== Installing ($(APPNAME)) ($(config))"
+	cp -f $(BIN) $(INSTALLDIR)/$(APPNAME)
+	chmod 755 $(INSTALLDIR)/$(APPNAME)
 
 #==== Compilation Steps ===="
 
@@ -47,7 +66,7 @@ $(BIN): $(OBJ)
 # Generates Dependency Files
 $(DEPDIR)/%.d: $(SRCDIR)/%.cpp
 	@mkdir -p $(@D)
-	@$(CXX) $(CXXFLAGS) $< -MM -MT $(@:$(DEPDIR)/%.d=$(OBJDIR)/%.o) >$@
+	@$(CPP) $(CXXFLAGS) $< -MM -MT $(@:$(DEPDIR)/%.d=$(OBJDIR)/%.o) >$@
 
 # Tell make to use dependency file
 -include $(DEP)

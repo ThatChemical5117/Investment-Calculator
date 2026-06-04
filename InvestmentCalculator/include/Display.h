@@ -1,7 +1,6 @@
 #ifndef INVESTMENTCALCULATOR_DISPLAY_H_
 #define INVESTMENTCALCULATOR_DISPLAY_H_
 
-#include "InterestTableHelper.h"
 #include "InterestTable.h"
 
 #include <string>
@@ -19,7 +18,7 @@ class Display
 		static void printRepeatingChar(const std::string t_character, int t_repeat);
 	public:
 		static void printHeader(int t_headerWidth, std::string t_text);
-		static void printTable(std::vector<BalanceTableRow>& t_tableToPrint, const InterestTable& t_tableInfo, std::string t_tableTitle);
+		static void printTable(InterestTable& t_table, std::string t_tableTitle);
 
 		static void userChoiceMenu(const std::vector<std::string>& t_menuChoices);
  };

@@ -5,7 +5,9 @@
 #include <iostream>
 
 // Default constructor
-Investment::Investment(){}
+Investment::Investment(){
+	fillData();
+}
 
 // fill the tables with data from the user 
 void Investment::fillData()
@@ -16,13 +18,13 @@ void Investment::fillData()
 	
 	// Use the Inputs class to get the required information from the user,
 	// prompts are included with the function call
-	double amount = Inputs::getUserNum("Initial Investment Amount: ");
-	double deposit = Inputs::getUserNum("Monthly Deposit: ");
-	int interest = static_cast<int>(Inputs::getUserNum("Annual Interest: "));
-	int years = static_cast<int>(Inputs::getUserNum("Number of Years: "));
+	double amount = Inputs::getUserInput<double>("Initial Investment Amount: ");
+	double deposit = Inputs::getUserInput<double>("Monthly Deposit: ");
+	int interest = Inputs::getUserInput<int>("Annual Interest: ");
+	int years = Inputs::getUserInput<int>("Number of Years: ");
 
 	// we wait for the key press and do nothing with it
-	Inputs::awaitKeyPres("Press Any Key to Continue . . . ");
+	Inputs::awaitKeyPress("Press Any Key to Continue . . . ");
 	std::cout << std::endl;
 
 	// fill the tables with the data
@@ -32,32 +34,19 @@ void Investment::fillData()
 // fill the tables with provided values
 void Investment::initializeTables(double t_amount, double t_deposit, int t_interest, int t_years)
 {
-	// fill tables in with data
-	m_withOutDeposit.setInitalInvestment(t_amount);
-	m_withOutDeposit.setAnnualInterest(t_interest);
-	m_withOutDeposit.setNumYears(t_years);
-
-	m_withDeposit.setInitalInvestment(t_amount);
-	m_withDeposit.setMonthlyDeposit(t_deposit);
-	m_withDeposit.setAnnualInterest(t_interest);
-	m_withDeposit.setNumYears(t_years);
-
-	// calculate investment
-	m_withDeposit.reCalculateInvestment();
-	m_withOutDeposit.reCalculateInvestment();
+	// Constructor auto call calculate investment
+	m_withOutDeposit = InterestTable(t_amount, 0, t_interest, t_years);
+	m_withDeposit = InterestTable(t_amount, t_deposit, t_interest, t_years);
 };
 
 // Display tables for year over year growth
 void Investment::displayTables()
 {
-	// Generate the Balance table with Interest Table objects
-	std::vector<BalanceTableRow> balanceTableDeposit = m_withDeposit.generateBalanceTable();	
-	std::vector<BalanceTableRow> balanceTable = m_withOutDeposit.generateBalanceTable();
 
 	// Print out the tables, formatted with headers, and titles
-	Display::printTable(balanceTable, m_withOutDeposit, "Balance and Interest Without Additional Monthly Deposits");
+	Display::printTable(m_withOutDeposit, "Balance and Interest Without Additional Monthly Deposits");
 	std::cout << std::endl;
-	Display::printTable(balanceTableDeposit, m_withDeposit, "Balance and Interest With Additional Monthly Deposits");
+	Display::printTable(m_withDeposit, "Balance and Interest With Additional Monthly Deposits");
 	std::cout << std::endl;
 };
 
@@ -65,7 +54,7 @@ void Investment::displayTables()
 // resulting value is handled outside the function
 bool Investment::makeChanges()
 {
-	std::string userChoice = Inputs::getUserInput("Would you like to make changes to your investment (y/n): ");
+	std::string userChoice = Inputs::getUserInput<std::string>("Would you like to make changes to your investment (y/n): ");
 	std::cout << std::endl;
 	return ( userChoice == "y" || userChoice == "Y" );
 };
@@ -82,14 +71,14 @@ void Investment::changeData()
 	std::cout << std::endl;
 
 	// Prompt for user input
-	int userOption = static_cast<int>(Inputs::getUserNum("Enter Option ( 1 - 5): "));
+	int userOption = Inputs::getUserInput<int>("Enter Option ( 1 - 5): ");
 
 	// we make sure that the input is within range,
 	// re-prompt user if not
 	while ( userOption < 1 || userOption > 5)
 	{
 		std::cout << "Invalid Input\n"<< "Please enter a number from 1 to 5" << std::endl;
-		userOption = static_cast<int>(Inputs::getUserNum("Enter Option (1 -5): "));
+		userOption = Inputs::getUserInput<int>("Enter Option (1 - 5): " ); 
 	}
 
 	// Main decision tree
@@ -97,23 +86,23 @@ void Investment::changeData()
 	switch (userOption)
 	{
 		case 1: // Get new initial investment
-			userDouble = Inputs::getUserNum("Enter new Initial Investment Amount: ");
+			userDouble = Inputs::getUserInput<double>("Enter new Initial Investment Amount: ");
 			m_withDeposit.setInitalInvestment(userDouble);
 			m_withOutDeposit.setInitalInvestment(userDouble);
 			
 			break;
 		case 2: // Get new monthly deposit
-			userDouble = Inputs::getUserNum("Enter new Monthly Deposit: ");
+			userDouble = Inputs::getUserInput<double>("Enter new Monthly Deposit: ");
 			m_withDeposit.setMonthlyDeposit(userDouble);
 
 			break;
 		case 3: // get new annual interest
-			userInt = static_cast<int>(Inputs::getUserNum("Enter new Annual Interest: "));
+			userInt = static_cast<int>(Inputs::getUserInput<double>("Enter new Annual Interest: "));
 			m_withDeposit.setAnnualInterest(userInt);
 			m_withOutDeposit.setAnnualInterest(userInt);
 			break;
 		case 4: // get new number of years
-			userInt = static_cast<int>(Inputs::getUserNum("Enter new Number of Years: "));
+			userInt = static_cast<int>(Inputs::getUserInput<double>("Enter new Number of Years: "));
 			m_withOutDeposit.setNumYears(userInt);
 			m_withDeposit.setNumYears(userInt);
 			break;
@@ -124,6 +113,6 @@ void Investment::changeData()
 
 	// We don't need to handle any cases when the data has not changed
 	// The Interest table class does this on it's own
-	m_withOutDeposit.reCalculateInvestment();
-	m_withDeposit.reCalculateInvestment();
+	m_withOutDeposit.calculateInvestment();
+	m_withDeposit.calculateInvestment();
 };

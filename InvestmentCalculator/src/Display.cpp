@@ -1,5 +1,4 @@
 #include "Display.h"
-#include "cmath"
 #include <iomanip>
 #include <iostream>
 
@@ -36,7 +35,7 @@ void Display::userChoiceMenu(const std::vector<std::string>& t_menuChoices)
 }
 
 // print out a formatted table
-void Display::printTable(std::vector<BalanceTableRow>& t_tableToPrint, const InterestTable& t_tableInfo, std::string t_tableTitle)
+void Display::printTable(InterestTable& t_tableInfo, std::string t_tableTitle)
 {
 	// Table title
 	const int TABLE_WIDTH = 74;
@@ -66,30 +65,33 @@ void Display::printTable(std::vector<BalanceTableRow>& t_tableToPrint, const Int
 	printRepeatingChar("-", TABLE_WIDTH);
 	std::cout << std::endl;
 
+	std::vector<YearOverYearRow> tableToPrint = t_tableInfo.getInvestment();
+
 	// Table rows
-	for (unsigned int i = 0; i < t_tableToPrint.size(); ++i)
+	for (unsigned int i = 0; i < tableToPrint.size(); ++i)
 	{
 		// print each individual cell with the proper data
 		// Data is from the Interest table class
 		printCell(5, i + 1);
-		printCell(34, t_tableToPrint.at(i).yearEndBalance, "$");
-		printCell(35, t_tableToPrint.at(i).yearEndInterest, "$");
+		printCell(34, tableToPrint.at(i).closingBalance, "$");
+		printCell(35, tableToPrint.at(i).interest, "$");
 
 		std::cout << std::endl;
 	}
 		
 };
 
-// These are the printCell functions and each overload for different data type options
+// Print cell function prints the cell data with a fixed width for alignment
 void Display::printCell(int t_maxWidth, const std::string& t_cellData)
 {
 	printRepeatingChar(" ", t_maxWidth - t_cellData.length());
 	std::cout << t_cellData;
 }
 
+// Over load for different data types
 void Display::printCell(int t_maxWidth, int t_cellData, std::string t_prefix)
 {
-	std::string cellDataString = std::to_string(t_cellData);
+	std::string cellDataString = std::to_string(t_cellData); // Convert number inputs to a string
 	printRepeatingChar(" ", t_maxWidth - (cellDataString.length() + t_prefix.length()));
 	std::cout << t_prefix << t_cellData;
 }

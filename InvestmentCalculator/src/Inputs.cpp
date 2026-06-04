@@ -1,9 +1,28 @@
 #include "Inputs.h"
 #include <iostream>
 
-// A template function used to retrieve doubles and integers
-// from the user
-double Inputs::getUserNum(std::string message)
+
+// Custom error type
+IncorrectTemplateUsage::IncorrectTemplateUsage(const char* message)
+	:message { message }
+{}
+
+// Custom what implementation 
+const char* IncorrectTemplateUsage::what() const noexcept
+{
+	return message;
+}
+
+// Template
+template <typename T>
+T Inputs::getUserInput(const char* message)
+{
+	throw IncorrectTemplateUsage("Only use for double, int, and strings");
+};
+
+
+template <>
+double Inputs::getUserInput(const char* message)
 {
 	// Temp storing var
 	std::string userString;
@@ -27,7 +46,8 @@ double Inputs::getUserNum(std::string message)
 }
 
 // A string version of the function above
-std::string Inputs::getUserInput(std::string message)
+template <>
+std::string Inputs::getUserInput(const char* message)
 {
 	std::string userInput;
 
@@ -37,12 +57,13 @@ std::string Inputs::getUserInput(std::string message)
 }
 
 // ignores the user input
-void Inputs::awaitKeyPres(std::string message)
+void Inputs::awaitKeyPress(const char* message)
 {
-	std::cout << message;
-
-	std::string keypress;
-	std::cin >> keypress;
+	std::cin.get();
 };
 
-
+template <>
+int Inputs::getUserInput(const char* message)
+{
+	return static_cast<int>(Inputs::getUserInput<double>(message));
+}

@@ -18,9 +18,6 @@ int main()
 	// This object handles all other calls to underlying objects
 	// and investment data
 	Investment investment;
-	
-	// grabs the investment data from the user
-	investment.fillData();
 
 	// Display the tables ( year over year )
 	investment.displayTables();
