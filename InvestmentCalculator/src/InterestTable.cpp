@@ -1,4 +1,5 @@
 #include "InterestTable.h"
+#include <cmath>
 #include <iostream>
 
 // Constructor
@@ -23,32 +24,30 @@ void InterestTable::calculateInvestment()
 	if (!m_isDataChanged)
 		return;
 
-	m_isDataChanged = false;
-	m_investmentTable.clear(); // empty old investments 
+	// Pre-calculate both the interest term and compound term (prevents multiple recalculations)
+	double interestTerm = m_annualInterest / 12;
+	double compoundTerm = std::pow(1 + interestTerm, 12);
 
+	m_isDataChanged = false;
+	m_investmentTable.clear(); // empty old investments (if any)
+
+	// For each year ( O(n) )
 	for  (int i = 0; i < m_numYears; i++)
 	{
 		YearOverYearRow row;
+
 		if (i == 0)
 			row.openingAmount = m_initalInvestment;
 		else
 			row.openingAmount = m_investmentTable.at(i - 1).closingBalance;
 
 
-		row.closingBalance = row.openingAmount;
-
-		for (int j = 0; j < 12; j++)
-		{
-			row.closingBalance += m_monthlyDeposit;
-			row.closingBalance *= 1 + (m_annualInterest / 12);
-
-			std::cout << "Closing Balance (" << i << "): " << row.closingBalance << std::endl;
-			std::cout << "Opening Balance" << row.openingAmount << std::endl;
-		}
-
+		// One shot the yearly interest ( O(1) )
+		row.closingBalance = (row.openingAmount * compoundTerm) + (m_monthlyDeposit * ((compoundTerm - 1)/ interestTerm));
+		// One shot the interest calculations ( O(1) )
 		row.interest = row.closingBalance - (row.openingAmount + ( 12 * m_monthlyDeposit ));
 
-		
+		// add the row to the results
 		m_investmentTable.push_back(row);
 	}
 };

@@ -1,0 +1,4 @@
+Data structure and algorithms
+
+Enchacment plan - Update Algorithm to be more time and space efficient
+- Update relevant application architecture to better support this goal

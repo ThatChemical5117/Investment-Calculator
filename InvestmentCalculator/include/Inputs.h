@@ -3,7 +3,6 @@
 
 #include <exception>
 
-
 class IncorrectTemplateUsage: public std::exception
 {
 private:

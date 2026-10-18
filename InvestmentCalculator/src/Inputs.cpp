@@ -67,3 +67,10 @@ int Inputs::getUserInput(const char* message)
 {
 	return static_cast<int>(Inputs::getUserInput<double>(message));
 }
+
+template <>
+unsigned int Inputs::getUserInput(const char* message)
+{
+	return static_cast<unsigned int>(Inputs::getUserInput<double>(message));	
+}
+
